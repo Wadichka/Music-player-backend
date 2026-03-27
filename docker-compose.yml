@@ -1,0 +1,46 @@
+version: "5.1.0"
+
+services:
+  database:
+    image: postgres:18.3-alpine
+
+    environment:
+      POSTGRES_DB: ${DATABASE_NAME}
+      POSTGRES_USER: ${DATABASE_USER}
+      POSTGRES_PASSWORD: ${DATABASE_PASSWORD}
+
+    ports:
+      - 5432:5432
+
+    networks:
+      - music-player
+
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://database:5432/${DATABASE_NAME}
+      SPRING_DATASOURCE_USERNAME: ${DATABASE_USER}
+      SPRING_DATASOURCE_PASSWORD: ${DATABASE_PASSWORD}
+
+    ports:
+      - 8080:8080
+
+    networks:
+      - music-player
+
+    depends_on:
+      - database
+
+
+networks:
+  music-player:
+    driver: bridge
+
+volumes:
+  postgres_data:
